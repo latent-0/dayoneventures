@@ -42,7 +42,7 @@ const SCREENS = [
 
 const POINTS = [
   { k: 'A person decides', v: 'Otto drafts and shortlists. You approve every step and send from your own inbox.' },
-  { k: 'Sources on every record', v: 'Each record shows where it came from, when it was checked and how confident we are.' },
+  { k: 'Sources on every record', v: 'Each record shows which source it came from and how confident we are in it. Where a record has been checked, the date is shown too.' },
   { k: 'Your data stays yours', v: 'A fund’s data is isolated to that fund. It is never pooled or shared with other managers.' },
 ]
 
