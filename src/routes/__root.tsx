@@ -67,7 +67,7 @@ const orgSchema = {
   sameAs: [
     'https://day1tech.com',
     'https://dayonex.org',
-    'https://www.linkedin.com/',
+    'https://www.linkedin.com/company/dayoneventures/',
   ],
   parentOrganization: {
     '@type': 'Organization',

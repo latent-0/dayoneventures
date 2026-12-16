@@ -795,7 +795,7 @@ export function Footer() {
             </Link>
             <span className="text-canvas/25">|</span>
             <a
-              href="https://www.linkedin.com/"
+              href="https://www.linkedin.com/company/dayoneventures/"
               target="_blank"
               rel="me noopener noreferrer"
               aria-label="Dayone Ventures on LinkedIn"
