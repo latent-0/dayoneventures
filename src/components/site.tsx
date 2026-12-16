@@ -166,6 +166,20 @@ export const PLATFORM_MENU = [
   },
 ]
 
+export const PRODUCTS_MENU = [
+  {
+    name: 'Otto Intelligence',
+    role: 'AI for VC and PE teams',
+    to: '/otto',
+  },
+  {
+    name: 'Rothenhall Partners',
+    role: 'The AI marketing firm',
+    href: 'https://rothenhall.com',
+    display: 'rothenhall.com',
+  },
+] as const
+
 type MenuLayer = {
   code: string
   name: string
@@ -223,23 +237,26 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [fwOpen, setFwOpen] = useState(false)
   const [pltOpen, setPltOpen] = useState(false)
+  const [prdOpen, setPrdOpen] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Hover-intent: keep the mega-menu open while the pointer travels the gap
   // between the trigger and the panel, and close on a short delay.
-  const hoverOpen = (which: 'fw' | 'plt') => {
+  const hoverOpen = (which: 'fw' | 'plt' | 'prd') => {
     if (closeTimer.current) {
       clearTimeout(closeTimer.current)
       closeTimer.current = null
     }
     setFwOpen(which === 'fw')
     setPltOpen(which === 'plt')
+    setPrdOpen(which === 'prd')
   }
   const hoverClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current)
     closeTimer.current = setTimeout(() => {
       setFwOpen(false)
       setPltOpen(false)
+      setPrdOpen(false)
     }, 140)
   }
   // Called when a menu item is chosen — collapse the mega-menu right away.
@@ -250,6 +267,7 @@ export function Header() {
     }
     setFwOpen(false)
     setPltOpen(false)
+    setPrdOpen(false)
     setOpen(false)
   }
 
@@ -277,7 +295,7 @@ export function Header() {
   return (
     <header
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        scrolled || fwOpen || pltOpen
+        scrolled || fwOpen || pltOpen || prdOpen
           ? 'bg-canvas/90 backdrop-blur-md border-b border-line'
           : 'bg-transparent border-b border-transparent'
       }`}
@@ -348,15 +366,30 @@ export function Header() {
             >
               Studio
             </Link>
-            <Link
-              to="/otto"
-              onClick={closeMenus}
-              className={`font-sans text-[0.82rem] tracking-wide transition-colors ${linkCls}`}
-              activeProps={{ className: light ? 'text-canvas' : 'text-ink' }}
-              activeOptions={{ exact: false }}
+            {/* Products — opens the products menu on hover or click */}
+            <div
+              className="relative flex h-full items-center"
+              onMouseEnter={() => hoverOpen('prd')}
+              onMouseLeave={hoverClose}
             >
-              Otto
-            </Link>
+              <button
+                type="button"
+                aria-expanded={prdOpen}
+                aria-haspopup="true"
+                onClick={() => (prdOpen ? closeMenus() : hoverOpen('prd'))}
+                className={`flex items-center gap-1.5 font-sans text-[0.82rem] tracking-wide transition-colors ${linkCls}`}
+              >
+                Products
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  className={`transition-transform duration-300 ${prdOpen ? 'rotate-180' : ''}`}
+                >
+                  <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>
+              </button>
+            </div>
             <Link
               to="/firm"
               className={`font-sans text-[0.82rem] tracking-wide transition-colors ${linkCls}`}
@@ -532,15 +565,61 @@ export function Header() {
         </div>
       </div>
 
+      {/* Products menu (desktop) */}
+      <div
+        className={`absolute inset-x-0 top-full hidden md:block ${prdOpen ? '' : 'pointer-events-none'}`}
+        onMouseEnter={() => hoverOpen('prd')}
+        onMouseLeave={hoverClose}
+      >
+        <div
+          className={`origin-top border-b border-line bg-canvas/97 backdrop-blur-md transition-all duration-300 ${
+            prdOpen ? 'opacity-100 translate-y-0' : '-translate-y-2 opacity-0'
+          }`}
+        >
+          <Container width="wide" className="py-10">
+            <p className="eyebrow">Products</p>
+            <ul className="mt-5 grid gap-x-12 gap-y-5 md:grid-cols-2">
+              {PRODUCTS_MENU.map((p) => {
+                const inner = (
+                  <>
+                    <span className="font-display text-ink transition-colors group-hover:text-gold-deep" style={{ fontSize: '1.15rem', fontWeight: 600 }}>
+                      {p.name}
+                    </span>
+                    <span className="mt-1 flex items-center gap-2 font-sans text-[0.84rem] text-ink-60">
+                      {p.role}
+                      <span className="text-ink-45">·</span>
+                      <span className="text-gold-deep">{'href' in p ? `${p.display} →` : 'Learn more →'}</span>
+                    </span>
+                  </>
+                )
+                return (
+                  <li key={p.name}>
+                    {'href' in p ? (
+                      <a href={p.href} target="_blank" rel="noopener noreferrer" onClick={closeMenus} className="group block">
+                        {inner}
+                      </a>
+                    ) : (
+                      <Link to={p.to} onClick={closeMenus} className="group block">
+                        {inner}
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </Container>
+        </div>
+      </div>
+
       {/* Mobile menu */}
       <div
         className={`overflow-hidden border-t border-line bg-canvas md:hidden transition-[max-height] duration-400 ease-out ${
-          open ? 'max-h-96' : 'max-h-0 border-transparent'
+          open ? 'max-h-[40rem]' : 'max-h-0 border-transparent'
         }`}
       >
         <Container>
           <nav className="flex flex-col py-4">
-            {NAV.map((item) => (
+            {NAV.filter((item) => item.to !== '/otto').map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -552,6 +631,31 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            <p className="eyebrow mt-4">Products</p>
+            {PRODUCTS_MENU.map((p) =>
+              'href' in p ? (
+                <a
+                  key={p.name}
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="font-display text-xl py-2 text-ink-80"
+                >
+                  {p.name} <span className="text-gold-deep">→</span>
+                </a>
+              ) : (
+                <Link
+                  key={p.name}
+                  to={p.to}
+                  onClick={() => setOpen(false)}
+                  className="font-display text-xl py-2 text-ink-80"
+                  activeProps={{ className: 'text-ink' }}
+                >
+                  {p.name}
+                </Link>
+              ),
+            )}
             <Link
               to="/contact"
               onClick={() => setOpen(false)}
